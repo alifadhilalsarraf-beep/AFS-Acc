@@ -168,9 +168,51 @@ input[type=date]{min-height:46px}
   .pc .dlgb{margin-top:10px}
   button.w.er,.w.er{color:var(--er)}
   .nrow{align-items:flex-start}.nrow .st .mu{white-space:normal!important}
+
+  /* ===== v3.7 : animated splash + animated login logo ===== */
+  #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:#fff;background:radial-gradient(120% 85% at 50% 38%,#17a07c 0%,#0F6E56 52%,#09483a 100%);transition:opacity .45s ease,visibility .45s;animation:spGone .4s 6s forwards;-webkit-user-select:none;user-select:none;cursor:pointer;--d0:.35s}
+  @media(prefers-color-scheme:dark){#splash{background:radial-gradient(120% 85% at 50% 38%,#127e62 0%,#0b4f3f 55%,#061f19 100%)}}
+  #splash.out{opacity:0;visibility:hidden;pointer-events:none}
+  #splash .sp-wrap{position:relative;display:flex;align-items:center;justify-content:center;transition:transform .45s ease}
+  #splash.out .sp-wrap{transform:scale(1.22)}
+  @keyframes spGone{to{opacity:0;visibility:hidden;pointer-events:none}}
+  .sp-ring{position:absolute;width:112px;height:112px;border-radius:32px;border:2px solid #ffffff66;opacity:0;animation:spRing 2.4s ease-out 1.3s infinite}
+  .sp-ring.r2{animation-delay:2.5s}
+  @keyframes spRing{0%{opacity:.7;transform:scale(.95)}100%{opacity:0;transform:scale(1.9)}}
+  .sp-logo{position:relative;width:112px;height:112px;border-radius:30px;overflow:hidden;border:1.5px solid #ffffff40;box-shadow:0 18px 44px #0006;transform:translateZ(0);animation:spPop .75s cubic-bezier(.2,1.5,.4,1) .1s both,spBreath 2.6s ease-in-out 1.7s infinite}
+  .sp-logo svg{width:100%;height:100%;display:block}
+  @keyframes spPop{0%{opacity:0;transform:scale(.35) rotate(-14deg)}100%{opacity:1;transform:none}}
+  @keyframes spBreath{50%{transform:scale(1.05)}}
+  .sp-name{font:750 23px system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;letter-spacing:.03em;opacity:0;animation:spUp .6s ease 1.05s forwards}
+  @keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .sp-dots{display:flex;gap:7px;direction:ltr;opacity:0;animation:spUp .4s ease 1.3s forwards}
+  .sp-dots i{width:7px;height:7px;border-radius:50%;background:#fff;animation:spDot 1s ease-in-out infinite}
+  .sp-dots i:nth-child(2){animation-delay:.15s}.sp-dots i:nth-child(3){animation-delay:.3s}
+  @keyframes spDot{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  /* shared logo drawing: card outline draws, strip slides in, chip pops, light sweeps */
+  .lgA .c{stroke-dasharray:118;stroke-dashoffset:118;animation:lgDraw .7s ease-out var(--d0,.3s) forwards}
+  .lgA .s{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:lgStrip .42s cubic-bezier(.3,1.3,.5,1) calc(var(--d0,.3s) + .55s) forwards}
+  .lgA .d{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:lgChip .5s cubic-bezier(.3,1.9,.5,1) calc(var(--d0,.3s) + .8s) forwards}
+  @keyframes lgDraw{to{stroke-dashoffset:0}}@keyframes lgStrip{to{transform:scaleX(1)}}@keyframes lgChip{to{transform:scale(1)}}
+  .lg-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#ffffff75 48%,transparent 66%);transform:translateX(-135%)}
+  #splash .lg-sh{animation:lgShine 1s ease calc(var(--d0) + 1.15s) forwards}
+  @keyframes lgShine{to{transform:translateX(135%)}}
+  /* login / welcome logo */
+  .logo-lg{--d0:.15s;position:relative;display:inline-block;animation:lgIn .6s cubic-bezier(.2,1.4,.4,1) both,lgFloat 4.5s ease-in-out 1.5s infinite}
+  .logo-lg:before{content:"";position:absolute;inset:-5px;border-radius:26px;border:2px solid var(--pr);opacity:0;animation:lgRing 3.2s ease-out 1.5s infinite}
+  .lg-in{position:relative;display:block;width:76px;height:76px;border-radius:21px;overflow:hidden;box-shadow:0 8px 22px #0f6e5560;transform:translateZ(0)}
+  .logo-lg .lg-in svg{width:76px;height:76px;display:block;border-radius:0;box-shadow:none}
+  .logo-lg .lg-sh{animation:lgShineL 5s ease 1.5s infinite}
+  @keyframes lgIn{from{opacity:0;transform:scale(.6) translateY(10px)}}
+  @keyframes lgFloat{50%{transform:translateY(-5px)}}
+  @keyframes lgRing{0%{opacity:.55;transform:scale(.92)}100%{opacity:0;transform:scale(1.35)}}
+  @keyframes lgShineL{0%{transform:translateX(-135%)}22%,100%{transform:translateX(135%)}}
+  body.sp-wait .logo-lg,body.sp-wait .logo-lg *,body.sp-wait .logo-lg:before{animation-play-state:paused!important}
+  @media(prefers-reduced-motion:reduce){#splash,#splash *,.logo-lg,.logo-lg *,.logo-lg:before{animation:none!important}.lgA .c{stroke-dashoffset:0!important}.lgA .s,.lgA .d{transform:none!important}.sp-name,.sp-dots{opacity:1!important}.lg-sh,.sp-ring{display:none}}
   </style>
 </head>
-<body>
+<body class="sp-wait">
+<div id="splash" aria-hidden="true"><div class="sp-wrap"><i class="sp-ring"></i><i class="sp-ring r2"></i><div class="sp-logo"><svg class="lgA" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0F6E56"/><path class="c" d="M20 18H44A6 6 0 0 1 50 24V40A6 6 0 0 1 44 46H20A6 6 0 0 1 14 40V24A6 6 0 0 1 20 18Z" fill="none" stroke="#fff" stroke-width="3"/><rect class="s" x="14" y="25" width="36" height="7" fill="#fff"/><circle class="d" cx="41" cy="39" r="4" fill="#fff"/></svg><i class="lg-sh"></i></div></div><div class="sp-name">AFS Accountant</div><div class="sp-dots"><i></i><i></i><i></i></div></div>
 <div id="app"></div>
 <script>
 let CLIENT_ID=localStorage.getItem('afs_google_client_id')||'669313155127-7cr0fpl2j50i4kdhlaqjquiabt60g2o4.apps.googleusercontent.com';
@@ -183,6 +225,7 @@ const fmt=(n,c='IQD')=>{n=Math.abs(n)<.005?0:n;const d=c==='IQD'?0:2;return n.to
 let S=null,user=null,token=null,tab='home',gmail='',dN=0,sessHash=null,_db=null,dip=null;
 const tt=(a,e)=>S&&S.lang==='en'?e:a,hd=v=>S&&S.hide?'\u2022\u2022\u2022\u2022\u2022\u2022':v;
 const nd=s=>String(s??'').replace(/[\u0660-\u0669]/g,d=>'\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)).replace(/[\u066C,]/g,'').replace(/\u066B/g,'.');
+const LOGO_A='<span class="lg-in"><svg class="lgA" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0F6E56"/><path class="c" d="M20 18H44A6 6 0 0 1 50 24V40A6 6 0 0 1 44 46H20A6 6 0 0 1 14 40V24A6 6 0 0 1 20 18Z" fill="none" stroke="#fff" stroke-width="3"/><rect class="s" x="14" y="25" width="36" height="7" fill="#fff"/><circle class="d" cx="41" cy="39" r="4" fill="#fff"/></svg><i class="lg-sh"></i></span>';
 const LOGO='<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0F6E56"/><rect x="14" y="18" width="36" height="28" rx="6" fill="none" stroke="#fff" stroke-width="3"/><rect x="14" y="25" width="36" height="7" fill="#fff"/><circle cx="41" cy="39" r="4" fill="#fff"/></svg>';
 function toast(msg,label,cb){let t=document.getElementById('toast');if(t)t.remove();t=document.createElement('div');t.id='toast';t.className='toast';const s=document.createElement('span');s.textContent=msg;t.appendChild(s);if(label){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{t.remove();cb&&cb()};t.appendChild(b)}document.body.appendChild(t);setTimeout(()=>t.remove(),label?7000:2800)}
 function applyTheme(){const t=(S&&S.theme)||'auto';if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dark?'#121413':'#0F6E56')}
@@ -388,7 +431,7 @@ function logout(){user=null;token=null;tokExp=0;S.tok=null;S.session=null;sessHa
 const LK=()=>{try{return JSON.parse(localStorage.getItem('afs_lk')||'{}')}catch{return{}}};
 const lockLeft=()=>Math.max(0,Math.ceil(((LK().until||0)-Date.now())/1e3));
 function failLogin(){const n=(LK().n||0)+1;localStorage.setItem('afs_lk',JSON.stringify({n,until:n>=5?Date.now()+Math.min(600,15*2**(n-5))*1e3:0}))}
-function welcome(){app(`<div class="auth"><div class="logo-lg">${LOGO}</div><h1 style="font-size:22px;margin-top:14px">AFS Accountant</h1><p class="mu">${tt('حساباتك معك أينما كنت','Your accounts, wherever you are')}</p>
+function welcome(){app(`<div class="auth"><div class="logo-lg">${LOGO_A}</div><h1 style="font-size:22px;margin-top:14px">AFS Accountant</h1><p class="mu">${tt('حساباتك معك أينما كنت','Your accounts, wherever you are')}</p>
  <div class="feat"><div><span>⚡</span>${tt('يعمل بدون إنترنت ويحفظ بياناتك على هاتفك','Works offline and keeps your data on your phone')}</div><div><span>🔄</span>${tt('مزامنة تلقائية مع برنامج الحاسوب','Automatic sync with the desktop program')}</div><div><span>🔒</span>${tt('بياناتك في Google Drive الخاص بك فقط','Your data stays in your own Google Drive')}</div></div></div>
  <div class="auth" style="margin-top:22px"><button class="p" id="g">${tt('الدخول بحساب Google','Sign in with Google')}</button><button class="w" id="n">${tt('حساب جديد على هذا الهاتف فقط','New account on this phone only')}</button><p class="err" id="e"></p>
  <p class="mu ct" style="margin-top:6px">${tt('المزامنة عبر الملف AFS_Sync.afs نفسه الذي يستخدمه برنامج الحاسوب','Syncs through the same AFS_Sync.afs file the desktop program uses')}</p><button class="lk" id="lg">English / عربي</button><p class="mu ct vtag">v${VER}</p></div>`);$('#lg').onclick=()=>toggleLang(welcome);
@@ -410,7 +453,7 @@ ${isNew?'<input id="p2" type="password" placeholder="'+tt('تأكيد كلمة �
    if(!mobOK(user)){S.data={};user=null;await save();return e(TX('هذا المستخدم غير مسموح له باستخدام الهاتف.'))}}
   await save();if(token)try{await sync()}catch(x){console.warn(x)}shell()}catch(x){e(explain(x.message))}finally{if($('#go'))$('#go').textContent=isNew?tt('إنشاء الحساب','Create account'):tt('دخول ومزامنة','Sign in and sync')}}};draw()}
 function login(){const lu=localStorage.getItem('afs_lastuser')||'',sd=S.sessDays??7;
- app(`<div class="auth"><div class="logo-lg">${LOGO}</div><h1 style="font-size:22px;margin-top:14px">${tt('تسجيل الدخول','Sign in')}</h1><p class="mu">AFS Accountant</p>
+ app(`<div class="auth"><div class="logo-lg">${LOGO_A}</div><h1 style="font-size:22px;margin-top:14px">${tt('تسجيل الدخول','Sign in')}</h1><p class="mu">AFS Accountant</p>
  <form id="lf" autocomplete="on"><input id="u" name="username" placeholder="${tt('اسم المستخدم','Username')}" autocapitalize="none" autocomplete="username" value="${esc(lu)}">
  <div class="pw"><input id="p" name="password" type="password" placeholder="${tt('كلمة المرور','Password')}" autocomplete="current-password"><button type="button" class="ib" id="se" aria-label="show password">${svg('eye')}</button></div>
  <label class="row chk"><span>${tt('البقاء مسجلاً الدخول لمدة ','Stay signed in for ')}${dayLbl(sd||7)}</span><input type="checkbox" id="rm" style="width:auto" ${sd>0?'checked':''}></label>
@@ -435,7 +478,7 @@ const TABS=[['home','الرئيسية'],['list','القيود'],['acc','الحس
 const ICO={home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',acc:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',eyeoff:'<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 21a2 2 0 0 0 3.4 0"/>',set:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
 Object.assign(ICO,{clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',wallet:'<path d="M3 7a2 2 0 0 1 2-2h12v3"/><path d="M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.1"/>',bank:'<path d="M3 9l9-5 9 5z"/><path d="M5.5 9v9M9.5 9v9M14.5 9v9M18.5 9v9M3 21h18"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3.4 3.2 14.6 0 18M12 3c-3.2 3.4-3.2 14.6 0 18"/>',plus:'<path d="M12 5v14M5 12h14"/>',sync:'<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',chev:'<path d="M9 6l6 6-6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',db:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',cloud:'<path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z"/>',banner:'<rect x="3" y="5" width="18" height="11" rx="3"/><path d="M8 20h8"/>',swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',filter:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',phone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',up:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',dn:'<path d="M3 7l6 6 4-4 8 8M15 17h6v-6"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',check:'<path d="M5 12l5 5 9-10"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'});
 const svg=(k,s=22)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICO[k]}</svg>`;
-const VER='3.6';
+const VER='3.7';
 /* account colour + icon: stable per account, theme-matched palette */
 function acS(a){S.accSt=S.accSt||{};let i=S.accSt[a.id];if(i==null){const u=new Set(Object.values(S.accSt));i=0;while(u.has(i)&&i<7)i++;if(u.has(i))i=Object.keys(S.accSt).length%8;S.accSt[a.id]=i;save()}
  const ico=a.type==='cash'?'wallet':(a.currency&&a.currency!=='IQD'?'globe':(i%2?'acc':'bank'));return{n:i+1,ico,st:'--a:var(--c'+(i+1)+');--ad:var(--d'+(i+1)+')'}}
@@ -951,7 +994,12 @@ addEventListener('offline',()=>setState('off'));
 document.addEventListener('click',e=>{if(!needTap||!user||syncing||Date.now()-tapAt<12e4||(e.target.closest&&e.target.closest('#st')))return;tapAt=Date.now();sync(true).then(r=>refresh(!!(r&&r.pulled))).catch(()=>{})},true);
 addEventListener('error',e=>{if((e.message||'').includes(NOPERM))alert(TX(NOPERM))});addEventListener('unhandledrejection',e=>{if(((e.reason||{}).message||'').includes(NOPERM))alert(TX(NOPERM))});
 setInterval(()=>{if(user&&!document.hidden)checkAlerts()},6e4);
-boot();
+/* v3.7: animated splash — shown on every launch, hidden once the first screen is ready (min ~1.7 s so the animation completes; tap to skip) */
+function hideSplash(now){const s=document.getElementById('splash');if(!s||s.dataset.out)return;s.dataset.out='1';const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,wait=now||rm?0:Math.max(0,1750-performance.now());
+ setTimeout(()=>{s.classList.add('out');document.body.classList.remove('sp-wait');setTimeout(()=>s.remove(),rm?0:500)},wait)}
+(()=>{const s=document.getElementById('splash');if(s)s.addEventListener('click',()=>{if(s.dataset.ready)hideSplash(true)})})();
+setTimeout(()=>hideSplash(true),5000);
+boot().catch(e=>console.error(e)).finally(()=>{const s=document.getElementById('splash');if(s)s.dataset.ready='1';hideSplash()});
 </script>
 </body>
 </html>
